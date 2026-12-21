@@ -8,7 +8,7 @@ A dispatcher types a question in plain English — *"any shipments near Los Ange
 
 This README is written for one purpose: **to understand every component from the top down, and then exactly how each one is implemented**, so the same pattern can be rebuilt in other projects. Part 1 is the system from 10,000 feet. Part 2 is every component in depth, in the same shape each time: *what / why → code → what happens when you run it → verify → common errors*. Part 3 is the build order with done-criteria. Part 4 is the transferable patterns.
 
-> **Status:** learning build, in progress. The write-up is complete; code lands in this repo phase by phase as I build it. Stack and versions are pinned in [Part 3](#part-3--build-it-yourself-the-roadmap).
+> **Status:** learning build. The code here is the complete first implementation of every component — reviewed and lint-clean, but not yet run end-to-end on my own stack. I'm working through the phases in [Part 3](#part-3--build-it-yourself-the-roadmap) and will commit fixes as I hit them.
 
 ---
 
@@ -133,6 +133,7 @@ reefer-dispatch-agent/
 ├── data/
 │   ├── raw/fleet_telemetry.csv        # the telemetry dataset (not committed)              (2.2)
 │   └── policy/*.md | *.pdf | *.csv    # SOP documents to index                             (2.3)
+├── deploy/reefer-agent.service        # systemd unit for the app node                      (2.8)
 ├── docs/architecture.png
 ├── scripts/
 │   ├── ingest_legacy_data.py          # CSV → dbo.tbl_sc_fleet_history                     (2.2)
@@ -1020,7 +1021,7 @@ pip install -r requirements.txt --extra-index-url https://download.pytorch.org/w
 nano .env     # SQL_SERVER_HOST=<db node PRIVATE ip>, keys, AGENT_LLM=deepseek
 ```
 
-**Code — `/etc/systemd/system/reefer-agent.service`.**
+**Code — `deploy/reefer-agent.service`** (copy it to `/etc/systemd/system/` on the app node).
 
 ```ini
 [Unit]
@@ -1040,6 +1041,7 @@ WantedBy=multi-user.target
 ```
 
 ```bash
+sudo cp deploy/reefer-agent.service /etc/systemd/system/
 sudo systemctl daemon-reload && sudo systemctl enable --now reefer-agent
 systemctl status reefer-agent          # active (running)
 journalctl -u reefer-agent -f          # live logs

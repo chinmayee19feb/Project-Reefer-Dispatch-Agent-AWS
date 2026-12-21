@@ -9,11 +9,9 @@ __pycache__/
 venv/
 .venv/
 
-# data (bring your own; never commit telemetry or SOPs)
+# data: the raw dataset is downloaded, not committed; SOPs are small docs and stay tracked
 data/raw/*
-data/policy/*
 !data/raw/.gitkeep
-!data/policy/.gitkeep
 
 # editors / OS
 .vscode/

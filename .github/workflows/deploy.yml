@@ -1,0 +1,23 @@
+name: Deploy to EC2 (manual)
+
+on:
+  workflow_dispatch:        # a button in the Actions tab; nothing deploys on push
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Pull latest main on the app node and restart the service
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          script: |
+            set -e
+            cd ~/reefer-dispatch-agent
+            git pull --ff-only origin main
+            venv/bin/pip install -r requirements.txt --quiet
+            sudo systemctl restart reefer-agent
+            sleep 30                                   # the app needs time to import torch and load the model
+            curl -sf http://127.0.0.1:8501/_stcore/health   # red job if the app did not come up

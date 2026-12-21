@@ -1,0 +1,14 @@
+[Unit]
+Description=Reefer Dispatch Agent (Streamlit)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=ubuntu
+WorkingDirectory=/home/ubuntu/reefer-dispatch-agent
+ExecStart=/home/ubuntu/reefer-dispatch-agent/venv/bin/streamlit run src/ui.py --server.port 8501 --server.address 0.0.0.0 --server.headless true
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
