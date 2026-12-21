@@ -1,0 +1,21 @@
+# secrets and local state
+.env
+.streamlit/secrets.toml
+cache/
+
+# python
+__pycache__/
+*.pyc
+venv/
+.venv/
+
+# data (bring your own; never commit telemetry or SOPs)
+data/raw/*
+data/policy/*
+!data/raw/.gitkeep
+!data/policy/.gitkeep
+
+# editors / OS
+.vscode/
+.idea/
+.DS_Store
