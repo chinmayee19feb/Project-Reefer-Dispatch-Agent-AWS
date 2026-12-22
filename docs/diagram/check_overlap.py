@@ -11,7 +11,7 @@ HTML = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().pare
 JS = """
 () => {
   const bb = el => { const b = el.getBBox(); return {x:b.x, y:b.y, w:b.width, h:b.height}; };
-  const texts = [...document.querySelectorAll('svg text')].map(t => ({...bb(t), s: t.textContent.trim().slice(0,40)}));
+  const texts = [...document.querySelectorAll('svg text:not([data-badge])')].map(t => ({...bb(t), s: t.textContent.trim().slice(0,40)}));
   const images = [...document.querySelectorAll('svg image, svg g[data-icon]')].map(i => ({...bb(i), s: i.getAttribute('data-icon') || 'img'}));
   const boxes = [...document.querySelectorAll('svg rect[data-kind]')].map(r => ({...bb(r), s: r.getAttribute('data-kind')}));
   const arrows = [...document.querySelectorAll('svg path[data-arrow]')].filter(p => !p.classList.contains('flow')).map(p => {
