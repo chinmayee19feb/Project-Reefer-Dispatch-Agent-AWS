@@ -2,7 +2,9 @@
 
 **An agentic AI assistant for refrigerated-fleet dispatchers — LangGraph · SQL Server · Pinecone · Streamlit · AWS**
 
-![Architecture](docs/architecture.png)
+![Architecture — animated](docs/architecture.gif)
+
+<sub>Animated SVG diagram; source and renderer in [`docs/diagram/`](docs/diagram/) — `make_diagram_svg.py` → `check_overlap.py` (must report 0 issues) → `render_gif.py`.</sub>
 
 A dispatcher types a question in plain English — *"any shipments near Los Angeles running warm, and what does the SOP say I should do?"* — and the agent writes and runs a SQL query against fleet telemetry, pulls live weather for that corridor, retrieves the relevant SOP clauses, and answers with a cited action plan. It is physically unable to touch the raw tables, and it leaves an audit row for every step it takes.
 
@@ -134,7 +136,8 @@ reefer-dispatch-agent/
 │   ├── raw/fleet_telemetry.csv        # the telemetry dataset (not committed)              (2.2)
 │   └── policy/*.md | *.pdf | *.csv    # SOP documents to index                             (2.3)
 ├── deploy/reefer-agent.service        # systemd unit for the app node                      (2.8)
-├── docs/architecture.png
+├── docs/architecture.gif              # animated architecture diagram
+├── docs/diagram/                      # its SVG/HTML source, overlap checker, GIF renderer
 ├── scripts/
 │   ├── ingest_legacy_data.py          # CSV → dbo.tbl_sc_fleet_history                     (2.2)
 │   ├── ingest_sop_pinecone.py         # policy docs → Pinecone                              (2.3)
