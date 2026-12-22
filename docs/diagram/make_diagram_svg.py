@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Reefer Dispatch Agent — animated AWS-style architecture diagram (BEFORE / NOW).
 
-Hand-placed SVG inside an HTML page (viewBox 1800 wide), official icons from the
-`diagrams` package embedded as base64, Poppins from Google Fonts, data flows animated
-with CSS flowing dots, control flows dashed. Group hierarchy follows the AWS
-architecture-diagram convention: AWS Cloud > Region > VPC > Availability Zone >
-Public subnet > Security group, each with its corner icon.
+Hand-placed SVG inside an HTML page (viewBox 1800 wide). Official icons embedded as
+base64 (AWS icons from the `diagrams` package + product logos in ./icons), Poppins from
+Google Fonts, data flows animated with CSS flowing dots, control flows dashed.
+AWS convention throughout: icon above, component name below. Group hierarchy:
+AWS Cloud > Region > VPC > Availability Zone > Public subnet > Security group.
 
 Usage: python3 make_diagram_svg.py [output.html]
        python3 check_overlap.py architecture.html      # must report 0 issues
@@ -14,27 +14,32 @@ Usage: python3 make_diagram_svg.py [output.html]
 import base64, sys
 from pathlib import Path
 
+HERE = Path(__file__).resolve().parent
 RES = next(Path("/usr/local/lib").glob("python3*/dist-packages/resources"))
-OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent / "architecture.html"
-W, H = 1800, 1750
+LOGOS = HERE / "icons"
+OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE / "architecture.html"
+W, H = 1800, 1900
 
 # ---------- palette (AWS group colours + the LinkedIn house style) ----------
 NAVY, TEAL, PURPLE, GREY, INK, MUTED = "#1E3A8A", "#0D9488", "#7C3AED", "#64748B", "#0F172A", "#475569"
 CLOUD, REGION, VPC, AZ, SUBNET, SG = "#232F3E", "#0E7490", "#8C4FFF", "#2563EB", "#1E8900", "#DD344C"
 RED = "#DC2626"
 
-def b64(rel):
-    return "data:image/png;base64," + base64.b64encode((RES / rel).read_bytes()).decode()
+def b64(path):
+    return "data:image/png;base64," + base64.b64encode(Path(path).read_bytes()).decode()
 
 ICON = {
-    "users": b64("aws/general/users.png"), "ec2": b64("aws/compute/ec2-instance.png"),
-    "vpc": b64("aws/network/vpc.png"), "client": b64("aws/general/client.png"),
-    "python": b64("programming/language/python.png"), "mssql": b64("onprem/database/mssql.png"),
-    "db": b64("aws/general/generic-database.png"), "lock": b64("aws/general/ssl-padlock.png"),
-    "ml": b64("aws/ml/machine-learning.png"), "storage": b64("generic/storage/storage.png"),
-    "internet": b64("aws/general/internet-alt1.png"), "gha": b64("onprem/ci/github-actions.png"),
-    "docker": b64("onprem/container/docker.png"), "docs": b64("programming/flowchart/multiple-documents.png"),
-    "phone": b64("aws/general/mobile-client.png"),
+    # official AWS / generic icons shipped with the `diagrams` package
+    "users": b64(RES / "aws/general/users.png"), "ec2": b64(RES / "aws/compute/ec2-instance.png"),
+    "vpc": b64(RES / "aws/network/vpc.png"), "python": b64(RES / "programming/language/python.png"),
+    "mssql": b64(RES / "onprem/database/mssql.png"), "db": b64(RES / "aws/general/generic-database.png"),
+    "lock": b64(RES / "aws/general/ssl-padlock.png"), "ml": b64(RES / "aws/ml/machine-learning.png"),
+    "docs": b64(RES / "programming/flowchart/multiple-documents.png"), "phone": b64(RES / "aws/general/mobile-client.png"),
+    "internet": b64(RES / "aws/general/internet-alt1.png"),
+    # product logos (./icons)
+    "aws": b64(LOGOS / "aws-logo.png"), "pinecone": b64(LOGOS / "pinecone-mark.png"), "langgraph": b64(LOGOS / "langgraph-mark.png"),
+    "docker": b64(LOGOS / "docker.png"), "gha": b64(LOGOS / "github-actions.png"), "github": b64(LOGOS / "github.png"),
+    "robot": b64(LOGOS / "robot-tile.png"), "openmeteo": b64(LOGOS / "openmeteo-tile.png"), "streamlit": b64(LOGOS / "streamlit-logo.png"),
 }
 
 parts = []
@@ -43,30 +48,21 @@ def add(s): parts.append(s)
 def text(x, y, s, size=18, weight=600, fill=INK, anchor="start", extra=""):
     add(f'<text x="{x}" y="{y}" font-size="{size}" font-weight="{weight}" fill="{fill}" text-anchor="{anchor}" {extra}>{s}</text>')
 
-def icon(name, x, y, size):
-    add(f'<image href="{ICON[name]}" x="{x}" y="{y}" width="{size}" height="{size}" data-icon="{name}"/>')
+def image(name, x, y, w, h):
+    add(f'<image href="{ICON[name]}" x="{x}" y="{y}" width="{w}" height="{h}" data-icon="{name}"/>')
 
-def service(name, x, y, size, title, sub, title_size=20, title_fill=INK, sub_fill=MUTED):
-    """Icon with the name to its RIGHT (never below), subtitle under the name."""
-    icon(name, x, y - size / 2, size)
-    tx = x + size + 14
-    text(tx, y - 4, title, title_size, 700, title_fill)
-    if sub: text(tx, y + 18, sub, 16, 500, sub_fill)
-
-def actor(name, cx, y, size, title, sub):
-    """A person/actor: icon with the label centred BELOW (AWS convention for users)."""
-    icon(name, cx - size / 2, y, size)
-    text(cx, y + size + 22, title, 18, 700, INK, "middle")
-    text(cx, y + size + 42, sub, 16, 500, MUTED, "middle")
+def node(name, cx, cy, w, h, title, sub="", title_size=18):
+    """AWS convention: icon centred at (cx, cy), component name underneath, detail under that."""
+    image(name, cx - w / 2, cy - h / 2, w, h)
+    text(cx, cy + h / 2 + 24, title, title_size, 700, INK, "middle")
+    if sub: text(cx, cy + h / 2 + 44, sub, 16, 500, MUTED, "middle")
 
 def box(x, y, w, h, stroke, fill="none", dash=None, rx=12, sw=2.5, kind="box"):
     d = f' stroke-dasharray="{dash}"' if dash else ""
     add(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{rx}" fill="{fill}" stroke="{stroke}" stroke-width="{sw}"{d} data-kind="{kind}"/>')
 
 def group_label(x, y, title, color, glyph):
-    """AWS-style group header: small corner glyph + bold title. (x,y) = top-left of the box."""
     g = {
-        "cloud": f'<path d="M7 17a4.5 4.5 0 0 1 .6-9A6 6 0 0 1 19 7.5 4 4 0 0 1 18.5 17Z" fill="none" stroke="{color}" stroke-width="2.2" stroke-linejoin="round"/>',
         "flag": f'<path d="M6 3v18M6 4h11l-2.5 4 2.5 4H6" fill="none" stroke="{color}" stroke-width="2.2" stroke-linejoin="round"/>',
         "az": f'<rect x="4" y="4" width="16" height="16" rx="3" fill="none" stroke="{color}" stroke-width="2.2" stroke-dasharray="3 2"/>',
         "lockopen": f'<rect x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="{color}" stroke-width="2.2"/><path d="M8 11V8a4 4 0 0 1 7.5-1.8" fill="none" stroke="{color}" stroke-width="2.2"/>',
@@ -100,98 +96,91 @@ add(f'<text x="60" y="66" font-size="54" font-weight="800"><tspan fill="{NAVY}">
 text(60, 110, "A dispatcher asks in plain English; the agent queries the fleet database, checks live weather, cites the SOP — and logs every step", 26, 500, MUTED)
 
 # ================= BEFORE =================
-box(40, 150, 1720, 290, "#FCA5A5", "#FFF1F2", rx=18, sw=2, kind="before")
+box(40, 150, 1720, 310, "#FCA5A5", "#FFF1F2", rx=18, sw=2, kind="before")
 pill(70, 172, "BEFORE", "#DC2626", "#fff", 20, 130)
 text(222, 200, "Every incident was stitched together by hand across three systems — and nothing recorded what was checked.", 22, 700, "#7F1D1D")
-actor("users", 150, 250, 64, "Dispatcher", "night shift")
-for i, (nm, t, s) in enumerate((("db", "SQL dashboards", "cryptic legacy columns"), ("docs", "SOP binders & PDFs", "which version is current?"),
-                                 ("internet", "Weather website", "per corridor, by hand"), ("phone", "Phone and email", "escalation from memory"))):
+node("users", 150, 270, 64, 64, "Dispatcher", "night shift")
+cards = (("db", "SQL dashboards", "cryptic legacy columns"), ("docs", "SOP binders & PDFs", "which version is current?"),
+         ("internet", "Weather website", "per corridor, by hand"), ("phone", "Phone and email", "escalation from memory"))
+for i, (nm, t, s) in enumerate(cards):
     x = 330 + i * 368
-    box(x, 232, 310, 100, "#FECACA", "#ffffff", rx=14, sw=2, kind=f"card{i}")
-    service(nm, x + 20, 282, 56, t, s)
-flow("M190,282 H326", RED);   label(258, 268, "asks")
-flow("M644,282 H694", RED)
-flow("M1012,282 H1062", RED)
-flow("M1380,282 H1430", RED)
-pill(330, 372, "⚠  3 systems · 3 skills · minutes per shipment · no audit trail · SOP changes missed", "#FEE2E2", "#991B1B", 18, 1100, 40)
+    box(x, 232, 310, 140, "#FECACA", "#ffffff", rx=14, sw=2, kind=f"card{i}")
+    node(nm, x + 155, 270, 48, 48, t, s)
+flow("M190,270 H326", RED); label(258, 256, "asks")
+for x0 in (644, 1012, 1380):
+    flow(f"M{x0},270 H{x0 + 50}", RED)
+pill(330, 398, "⚠  3 systems · 3 skills · minutes per shipment · no audit trail · SOP changes missed", "#FEE2E2", "#991B1B", 18, 1100, 40)
 
 # ================= NOW =================
-box(40, 470, 1720, 1210, "#86EFAC", "#F0FDF4", rx=18, sw=2, kind="now")
-pill(70, 492, "NOW", "#15803D", "#fff", 20, 100)
-text(192, 520, "One conversation. The agent queries, checks and cites — and the database, not the prompt, decides what it may touch.", 22, 700, "#14532D")
+box(40, 490, 1720, 1350, "#86EFAC", "#F0FDF4", rx=18, sw=2, kind="now")
+pill(70, 512, "NOW", "#15803D", "#fff", 20, 100)
+text(192, 540, "One conversation. The agent queries, checks and cites — and the database, not the prompt, decides what it may touch.", 22, 700, "#14532D")
+image("robot", 1630, 500, 104, 104)
 
-# --- AWS group staircase: Cloud > Region > VPC > AZ > Public subnet > Security groups ---
+# --- AWS group staircase ---
 CX0, CX1 = 300, 1310
-box(CX0, 560, CX1 - CX0, 1030, CLOUD, dash="12 8", rx=16, sw=3, kind="cloud");               group_label(CX0, 560, "AWS Cloud", CLOUD, "cloud")
-box(CX0 + 22, 606, CX1 - CX0 - 44, 964, REGION, dash="10 7", rx=14, sw=2.5, kind="region");  group_label(CX0 + 22, 606, "Region", REGION, "flag")
-box(CX0 + 44, 652, CX1 - CX0 - 88, 898, VPC, rx=14, sw=2.5, kind="vpc")
-icon("vpc", CX0 + 54, 658, 26);                                                            text(CX0 + 86, 680, "VPC", 20, 700, VPC)
-box(CX0 + 66, 698, CX1 - CX0 - 132, 832, AZ, dash="8 7", rx=12, sw=2.2, kind="az");          group_label(CX0 + 66, 698, "Availability Zone", AZ, "az")
-box(CX0 + 88, 744, CX1 - CX0 - 176, 766, SUBNET, "#F4FBF2", rx=12, sw=2.2, kind="subnet");   group_label(CX0 + 88, 744, "Public subnet", SUBNET, "lockopen")
+box(CX0, 580, CX1 - CX0, 1180, CLOUD, dash="12 8", rx=16, sw=3, kind="cloud")
+image("aws", CX0 + 12, 588, 48, 33);                                                         text(CX0 + 70, 612, "AWS Cloud", 20, 700, CLOUD)
+box(CX0 + 22, 626, CX1 - CX0 - 44, 1114, REGION, dash="10 7", rx=14, sw=2.5, kind="region"); group_label(CX0 + 22, 626, "Region", REGION, "flag")
+box(CX0 + 44, 672, CX1 - CX0 - 88, 1048, VPC, rx=14, sw=2.5, kind="vpc")
+image("vpc", CX0 + 54, 678, 26, 26);                                                          text(CX0 + 86, 700, "VPC", 20, 700, VPC)
+box(CX0 + 66, 718, CX1 - CX0 - 132, 982, AZ, dash="8 7", rx=12, sw=2.2, kind="az");           group_label(CX0 + 66, 718, "Availability Zone", AZ, "az")
+box(CX0 + 88, 764, CX1 - CX0 - 176, 916, SUBNET, "#F4FBF2", rx=12, sw=2.2, kind="subnet");    group_label(CX0 + 88, 764, "Public subnet", SUBNET, "lockopen")
 
 # --- app-sg ---
 AX0, AX1 = CX0 + 110, CX1 - 110          # 410 .. 1200
-box(AX0, 790, AX1 - AX0, 406, SG, "#FFF7F7", dash="7 6", rx=10, sw=2.2, kind="app-sg")
-group_label(AX0, 790, "Security group  app-sg · 8501 public · 22 from my IP", SG, "shield")
-icon("ec2", AX0 + 20, 830, 44)
-text(AX0 + 76, 850, "App node — EC2 instance", 22, 700, INK)
-text(AX0 + 76, 872, "Ubuntu 24.04 · Python 3.12 venv · systemd", 16, 500, MUTED)
-# agent (top row), tools column (right), Streamlit console (bottom row)
-add(f'<g transform="translate({AX0 + 30},930)" data-icon="agent">'
-    f'<rect x="0" y="0" width="52" height="52" rx="12" fill="#ede9fe"/>'
-    f'<circle cx="16" cy="26" r="8" fill="{PURPLE}"/><circle cx="36" cy="26" r="8" fill="{TEAL}"/>'
-    f'<path d="M16 18 Q26 6 36 18" fill="none" stroke="{PURPLE}" stroke-width="3"/><path d="M36 34 Q26 46 16 34" fill="none" stroke="{TEAL}" stroke-width="3"/>'
-    f'<path d="M33 14 L37 19 L31 20 Z" fill="{PURPLE}"/><path d="M19 38 L15 33 L21 32 Z" fill="{TEAL}"/></g>')
-text(AX0 + 96, 954, "LangGraph ReAct agent", 20, 700, INK)
-text(AX0 + 96, 976, "reason → tool → reason · memory per thread", 16, 500, MUTED)
-TX = AX0 + 470                            # tools column
-for y, name in ((1020, "search_compliance_sop"), (1080, "get_live_corridor_conditions"), (1140, "query_telemetry_database")):
-    icon("python", TX, y - 18, 36)
-    text(TX + 48, y + 6, name, 16, 700, INK)
-service("client", AX0 + 30, 1130, 52, "Streamlit console", "chat page · audit page")
+box(AX0, 810, AX1 - AX0, 530, SG, "#FFF7F7", dash="7 6", rx=10, sw=2.2, kind="app-sg")
+group_label(AX0, 810, "Security group  app-sg · 8501 public · 22 from my IP", SG, "shield")
+node("ec2", 520, 880, 48, 48, "EC2 · app node", "Ubuntu · venv · systemd", 16)
+SX, AGX, TX, TRUNK = 560, 800, 1070, 930   # Streamlit column, agent column, tools column, tool-call trunk
+node("streamlit", SX, 1000, 64, 36, "Streamlit console", "chat + audit pages")
+node("langgraph", AGX, 1000, 96, 52, "LangGraph ReAct agent", "reason → tool → reason")
+for y, name in ((1000, "search_compliance_sop"), (1110, "get_live_corridor_conditions"), (1220, "query_telemetry_database")):
+    node("python", TX, y, 40, 40, name, "", 16)
 
 # --- db-sg ---
-box(AX0, 1250, AX1 - AX0, 250, SG, "#FFF7F7", dash="7 6", rx=10, sw=2.2, kind="db-sg")
-group_label(AX0, 1250, "Security group  db-sg · 1433 only from app-sg · 22 from my IP", SG, "shield")
-icon("ec2", AX0 + 20, 1290, 44)
-text(AX0 + 76, 1310, "DB node — EC2 instance", 22, 700, INK)
-text(AX0 + 76, 1332, "the database port is never reachable from the internet", 16, 500, MUTED)
-service("mssql", AX0 + 30, 1398, 52, "SQL Server 2022", "legacy telemetry · 32k rows")
-service("docker", AX0 + 30, 1462, 40, "Docker", "volume mssql_data", 18)
-service("db", AX0 + 400, 1398, 52, "agent_audit_log", "FDE_views · INSERT only")
-icon("lock", AX0 + 400, 1432, 28); text(AX0 + 440, 1454, "vw_active_fleet — SELECT only", 16, 600, INK)
-icon("lock", AX0 + 400, 1462, 28); text(AX0 + 440, 1484, "tbl_sc_fleet_history + all of dbo — DENY", 16, 600, INK)
+box(AX0, 1390, AX1 - AX0, 260, SG, "#FFF7F7", dash="7 6", rx=10, sw=2.2, kind="db-sg")
+group_label(AX0, 1390, "Security group  db-sg · 1433 only from app-sg · 22 from my IP", SG, "shield")
+node("ec2", 468, 1460, 48, 48, "EC2 · db node", "", 16)
+node("db", SX, 1510, 56, 56, "agent_audit_log", "FDE_views · INSERT only")
+node("docker", AGX, 1510, 56, 56, "Docker", "volume mssql_data")
+node("mssql", TX, 1510, 56, 56, "SQL Server 2022", "legacy telemetry · 32k rows")
+image("lock", 426, 1588, 24, 24); text(458, 1606, "user_FDRO may SELECT vw_active_fleet — nothing else", 16, 600, INK)
+image("lock", 426, 1614, 24, 24); text(458, 1632, "tbl_sc_fleet_history and all of dbo — DENY", 16, 600, INK)
 
 # --- outside AWS: left actors, right services ---
-actor("users", 150, 1098, 64, "Dispatcher", "web browser")
-actor("gha", 150, 1290, 64, "GitHub Actions", "workflow_dispatch")
-service("ml", 1410, 904, 48, "Reasoner LLM", "DeepSeek · OpenAI · Ollama")
-service("storage", 1410, 1020, 48, "Pinecone", "serverless vector index")
-service("internet", 1410, 1080, 48, "Open-Meteo API", "live corridor weather")
+node("users", 150, 1000, 64, 64, "Dispatcher", "web browser")
+node("github", 150, 1400, 56, 56, "GitHub repo", "", 16)
+node("gha", 150, 1540, 56, 56, "GitHub Actions", "workflow_dispatch", 16)
+RX = 1500
+node("ml", RX, 880, 56, 56, "Reasoner LLM", "DeepSeek · OpenAI · Ollama")
+node("pinecone", RX, 1000, 56, 56, "Pinecone", "serverless vector index")
+node("openmeteo", RX, 1110, 56, 56, "Open-Meteo API", "live corridor weather")
 
 # --- flows ---
-flow(f"M190,1130 H{AX0 + 26}", NAVY);                            label(250, 1116, "HTTPS :8501");          badge(222, 1156, 1)
-flow(f"M{AX0 + 42},1100 V988", NAVY);                            label(AX0 + 84, 1048, "chat + events", "start")
-flow(f"M{AX0 + 56},926 V904 H1406", PURPLE);                     label(1358, 882, "LLM call");            badge(1322, 930, 2)
-flow(f"M{AX0 + 70},986 V1000 H{TX - 40} V1140 H{TX - 4}", PURPLE); label(AX0 + 250, 1024, "tool calls", "start"); badge(TX - 60, 1024, 3)
-flow(f"M{TX - 40},1020 H{TX - 4}", PURPLE)
-flow(f"M{TX - 40},1080 H{TX - 4}", PURPLE)
-flow(f"M{TX + 266},1020 H1406", TEAL);                           label(1358, 998, "SOP, k=2")
-flow(f"M{TX + 304},1080 H1406", TEAL);                           label(1358, 1058, "weather")
-flow(f"M{TX + 60},1162 V1246", TEAL);                            label(TX + 72, 1232, "T-SQL :1433 as user_FDRO", "start")
-flow(f"M{AX0 + 56},1160 V1246", TEAL);                           label(AX0 + 68, 1232, "audit INSERT", "start"); badge(AX0 + 30, 1222, 4)
-flow(f"M182,1322 H254 V1182 H{AX0 - 4}", GREY, kind="control");   label(244, 1260, "SSH deploy", "end")
+flow(f"M190,1000 H{SX - 36}", NAVY);                      label(250, 986, "HTTPS :8501");             badge(222, 1026, 1)
+flow(f"M{SX + 36},1000 H{AGX - 52}", NAVY);               label(672, 978, "chat + events")
+flow(f"M{AGX},974 V880 H{RX - 32}", PURPLE);              label(1350, 858, "LLM call");               badge(1322, 906, 2)
+flow(f"M{AGX + 52},1000 H{TX - 24}", PURPLE);             label(960, 978, "tool calls");              badge(900, 982, 3)
+flow(f"M{TRUNK},1000 V1220 H{TX - 24}", PURPLE)
+flow(f"M{TRUNK},1110 H{TX - 24}", PURPLE)
+flow(f"M{TX + 24},1000 H{RX - 32}", TEAL);                label(1350, 978, "SOP, k=2")
+flow(f"M{TX + 24},1110 H{RX - 32}", TEAL);                label(1350, 1088, "weather")
+flow(f"M{TX},1278 V1386", TEAL);                          label(TX - 14, 1370, "T-SQL :1433 as user_FDRO", "end")
+flow(f"M{SX},1080 V1386", TEAL);                          label(SX + 14, 1370, "audit INSERT", "start");  badge(SX - 24, 1300, 4)
+flow("M150,1468 V1508", GREY, kind="control");             label(162, 1492, "push", "start")
+flow(f"M178,1540 H240 V1300 H{AX0 - 4}", GREY, kind="control"); label(232, 1350, "SSH deploy", "end")
 
 # --- takeaway pills ---
-pill(70, 1612, "Agent login user_FDRO: SELECT on one view · INSERT on one audit table · DENY on everything else in dbo", "#DCFCE7", "#14532D", 18, 1000, 40)
-pill(1090, 1612, "One .env switch: local Ollama + bge-m3 ⇄ cloud DeepSeek / OpenAI", "#EDE9FE", "#4C1D95", 18, 650, 40)
+pill(70, 1772, "Agent login user_FDRO: SELECT on one view · INSERT on one audit table · DENY on everything else in dbo", "#DCFCE7", "#14532D", 18, 1000, 40)
+pill(1090, 1772, "One .env switch: local Ollama + bge-m3 ⇄ cloud DeepSeek / OpenAI", "#EDE9FE", "#4C1D95", 18, 650, 40)
 
 # ================= legend + credit =================
-add(f'<path d="M60,1716 H130" class="flow" stroke="{TEAL}"/><path d="M60,1716 H130" class="line" stroke="{TEAL}"/>')
-text(146, 1722, "data flow", 16, 600, MUTED)
-add(f'<path d="M270,1716 H340" class="ctrl" stroke="{GREY}"/>')
-text(356, 1722, "control / deployment", 16, 600, MUTED)
-text(1740, 1722, "Chinmayee Pradhan · 2026 · github.com/chinmayee19feb/Project-Reefer-Dispatch-Agent-AWS", 16, 600, MUTED, "end")
+add(f'<path d="M60,1866 H130" class="flow" stroke="{TEAL}"/><path d="M60,1866 H130" class="line" stroke="{TEAL}"/>')
+text(146, 1872, "data flow", 16, 600, MUTED)
+add(f'<path d="M270,1866 H340" class="ctrl" stroke="{GREY}"/>')
+text(356, 1872, "control / deployment", 16, 600, MUTED)
+text(1740, 1872, "Chinmayee Pradhan · 2026 · github.com/chinmayee19feb/Project-Reefer-Dispatch-Agent-AWS", 16, 600, MUTED, "end")
 
 markers = "".join(
     f'<marker id="head-{c[1:]}" markerWidth="16" markerHeight="16" refX="15" refY="8" orient="auto" markerUnits="userSpaceOnUse">'
