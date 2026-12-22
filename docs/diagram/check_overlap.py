@@ -73,6 +73,17 @@ for t in data["texts"]:
             pad = 10 if i >= n - 6 else 6
             if pt_in(q, t, pad):
                 issues.append(f"arrow {a['d'][:28]} crosses text '{t['s']}'"); break
+T = data["texts"]
+for i in range(len(T)):                      # text vs text (tspans of one <text> are one bbox)
+    for j in range(i + 1, len(T)):
+        ox = min(T[i]["x"] + T[i]["w"], T[j]["x"] + T[j]["w"]) - max(T[i]["x"], T[j]["x"])
+        oy = min(T[i]["y"] + T[i]["h"], T[j]["y"] + T[j]["h"]) - max(T[i]["y"], T[j]["y"])
+        if ox > 0 and oy > 8:                # stacked lines touch by ~1px (font ascent/descent); real collisions overlap more
+            issues.append(f"text overlaps text: '{T[i]['s']}' / '{T[j]['s']}'")
+for im in data["images"]:                    # icon vs icon
+    for jm in data["images"]:
+        if im is not jm and im["s"] < jm["s"] and inter(im, jm, 1):
+            issues.append(f"icon overlaps icon: {im['s']} / {jm['s']}")
 for a in data["arrows"]:
     for im in data["images"]:
         hits = [q for q in a["pts"][2:-2] if pt_in(q, {"x": im["x"] + 1, "y": im["y"] + 1, "w": im["w"] - 2, "h": im["h"] - 2})]
