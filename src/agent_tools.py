@@ -1,5 +1,6 @@
 """Phase 4 — the three tools the agent may call. The docstring IS the contract the LLM reads."""
 import os, urllib.parse
+from datetime import datetime, timezone
 from pathlib import Path
 import requests
 from dotenv import load_dotenv
@@ -41,6 +42,23 @@ else:
     _embed, _index_name = _embedder()
     RETRIEVER = PineconeVectorStore(index_name=_index_name, embedding=_embed).as_retriever(search_kwargs={"k": 2})
 
+# ---------- telemetry freshness: silence is "unknown", never "safe" ----------
+STALE_AFTER_MIN = int(os.getenv("STALE_AFTER_MIN", "30"))
+
+def _data_status(event_time, now: datetime) -> str:
+    """'current', or 'UNKNOWN (...)' when the reading is too old or its time cannot be read. Times are UTC."""
+    try:
+        seen = event_time if isinstance(event_time, datetime) else datetime.fromisoformat(str(event_time))
+        age = int((now - seen.replace(tzinfo=None)).total_seconds() // 60)
+    except (TypeError, ValueError):
+        return "UNKNOWN (no readable time)"
+    return f"UNKNOWN ({age} min old)" if age > STALE_AFTER_MIN else "current"
+
+def _now(conn) -> datetime:
+    if DEMO:   # the sample file is frozen, so "now" is its newest reading
+        return datetime.fromisoformat(conn.execute(text("SELECT MAX(event_time) FROM vw_active_fleet")).scalar())
+    return datetime.now(timezone.utc).replace(tzinfo=None)
+
 # ---------- tool 1: text-to-SQL over ONE view ----------
 def _single_select(sql: str) -> str | None:
     """Return the cleaned statement, or None unless it is exactly one SELECT (no batches)."""
@@ -58,7 +76,8 @@ def _markdown_table(columns: list[str], rows) -> str:
 def query_telemetry_database(sql: str) -> str:
     """Run ONE T-SQL SELECT against the view FDE_views.vw_active_fleet and get back up to 10 rows
     as a markdown table. Columns: event_time, latitude, longitude, temperature_c, cargo_condition,
-    risk_class, delay_probability, port_congestion, route_risk. Use TOP n (not LIMIT)."""
+    risk_class, delay_probability, port_congestion, route_risk. Use TOP n (not LIMIT).
+    Always select event_time: each row then gets a data_status of current or UNKNOWN."""
     statement = _single_select(sql)
     if statement is None:
         return "REJECTED: send exactly one SELECT statement, with no semicolons."
@@ -68,7 +87,14 @@ def query_telemetry_database(sql: str) -> str:
         with ENGINE.connect() as conn:
             result = conn.execute(text(statement))
             columns, rows = list(result.keys()), result.fetchmany(10)
-        return _markdown_table(columns, rows) if rows else "No rows matched."
+            now = _now(conn)
+        if not rows:
+            return "No rows matched."
+        if "event_time" not in columns:
+            return _markdown_table(columns, rows) + "\nNOTE: freshness not checked. Select event_time before calling anything safe."
+        at = columns.index("event_time")
+        rows = [(*row, _data_status(row[at], now)) for row in rows]
+        return _markdown_table(columns + ["data_status"], rows)
     except Exception as exc:                 # hand the error back as text: the model can fix its own SQL
         return f"SQL ERROR: {exc}"
 

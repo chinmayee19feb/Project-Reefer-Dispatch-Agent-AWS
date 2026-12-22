@@ -576,6 +576,8 @@ DELETE FROM FDE_views.agent_audit_log;             -- fails
 ---
 ### 2.5 The three agent tools
 
+> **Stale telemetry.** Tool 1 marks any reading older than 30 minutes (`STALE_AFTER_MIN`) as `UNKNOWN`, and the system prompt forbids calling it safe. The check is per reading: the view has no vehicle ID, so it cannot yet report that one particular truck has gone silent.
+
 **What.** Three Python functions decorated with `@tool`. The LLM never calls the database, the weather API or Pinecone directly; it asks for one of these by name, with arguments, and gets text back.
 
 **Why.** A tool is the unit of trust. Each one is tiny, typed, independently testable, and does exactly one thing with exactly the credentials it needs. **The docstring is the interface** — it is what the model reads when deciding which tool to call and how. Write docstrings for the model, not for humans: name the columns, state the limits, say what "good" input looks like.
