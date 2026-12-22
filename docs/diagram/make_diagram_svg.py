@@ -22,7 +22,7 @@ HERE = Path(__file__).resolve().parent
 RES = next(Path("/usr/local/lib").glob("python3*/dist-packages/resources"))
 LOGOS = HERE / "icons"
 OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE / "architecture.html"
-W, H = 1800, 1585
+W, H = 1800, 1620
 REGION = "eu-west-1"
 
 # ---------- palette ----------
@@ -169,7 +169,7 @@ def warn(cx, cy):
 add(f'<text x="30" y="80" font-size="48" font-weight="800"><tspan fill="{NAVY}">Reefer Dispatch Agent</tspan><tspan fill="{TEAL}"> — legacy vs AI-powered, on AWS</tspan></text>')
 
 # ================= 1. LEGACY =================
-LX0, LX1, PY0, PY1 = 30, 630, 125, 1418
+LX0, LX1, PY0, PY1 = 30, 630, 125, 1456
 panel(LX0, PY0, LX1 - LX0, PY1 - PY0, SLATE, "#F8FAFC", "#94A3B8", "1. Legacy system (traditional set-up)", "#ffffff", "legacy", 64, 28, 18)
 text((LX0 + LX1) / 2, 222, "Fleet data analysed by hand, in static dashboards.", 19, 500, MUTED, "middle")
 
@@ -197,11 +197,11 @@ node("user", 552, 604, 100, 100, "Dispatcher", (), 18)
 add('<circle cx="586" cy="694" r="3" fill="#fff" stroke="#94A3B8" stroke-width="2"/><circle cx="576" cy="705" r="5" fill="#fff" stroke="#94A3B8" stroke-width="2"/>')
 bubble(350, 716, 250, 84, ("Where are my reefers?", "Any spoilage risk? Let me", "check the dashboard…"), None, "#ffffff", "#94A3B8", 16, "thought")
 
-box(55, 830, 550, 560, "#FCA5A5", "#FFF1F2", rx=14, sw=2, kind="limits")
+box(55, 830, 550, 600, "#FCA5A5", "#FFF1F2", rx=14, sw=2, kind="limits")
 warn(85, 868); text(110, 876, "Limitations", 22, 800, "#991B1B")
 bullets(80, 936, ("Manual queries and analysis for every question", "Static dashboards — no real-time reasoning",
                   "No external data (weather, port congestion)", "No access to the company SOPs",
-                  "No audit trail of who checked what", "Does not scale with the number of questions"), 18, 72, "#7F1D1D", 600)
+                  "No audit trail of who checked what", "Does not scale with the number of questions"), 18, 78, "#7F1D1D", 600)
 
 # ================= 2. AI-POWERED, ON AWS =================
 RX0, RX1 = 655, 1770
@@ -241,54 +241,58 @@ glyph_audit(1010, 1010, 56); text(1010, 1062, "agent_audit_log", 16, 700, INK, "
 
 # App node — EC2: ② AI Agent (Orchestrator) + Streamlit chat UI
 panel(1190, 662, 265, 502, "#FFEDD5", "#FFFBF5", AWS_EC2, "App node — EC2", "#9A3412", "appnode", 40, 18, 12, "ec2")
-panel(1200, 712, 247, 312, "#EDE9FE", "#FAF5FF", "#A78BFA", "AI Agent (Orchestrator)", "#4C1D95", "agent", 36, 16, 10, None, 2)
+panel(1200, 712, 247, 404, "#EDE9FE", "#FAF5FF", "#A78BFA", "AI Agent (Orchestrator)", "#4C1D95", "agent", 36, 16, 10, None, 2)
 node("robot", 1240, 790, 64, 64, "Agent", (), 16, 16, 24)
 node("langgraph", 1340, 790, 100, 56, "LangGraph", (), 16, 16, 28)
 bullets(1212, 876, ("understands the question", "plans & reasons (ReAct)", "calls tools: SQL, APIs, RAG", "gives actionable insights", "memory per thread"), 16, 22)
-node("streamlit", 1395, 1068, 100, 56, "Streamlit", ("chat UI",), 16, 16, 24)
+node("streamlit", 1390, 1030, 100, 56, "Streamlit", ("chat UI",), 16, 16, 24)
 
 # --- external services (outside AWS, right) ---
-panel(1595, 664, 155, 134, "#F1F5F9", "#F8FAFC", "#CBD5E1", "LLM API", "#1E293B", "llm", 32, 16)
-node("ml", 1672, 732, 60, 60, "DeepSeek API", (), 16, 16, 22)
-panel(1595, 804, 155, 134, "#FEE2E2", "#FFF5F5", "#FCA5A5", "Weather API", "#991B1B", "weather", 32, 16, 12, None, 4)
-node("openmeteo", 1672, 872, 60, 60, "Open-Meteo", (), 16, 16, 22)
-panel(1595, 944, 155, 134, "#FEF3C7", "#FFFBEB", "#FCD34D", "Vector RAG", "#78350F", "rag", 32, 16, 12, None, 3)
-node("rag", 1630, 1012, 60, 60, "SOPs", (), 16, 16, 22)
-node("vectordb", 1704, 1012, 60, 60, "Vector DB", (), 16, 16, 22)
+panel(1590, 664, 160, 136, "#F1F5F9", "#F8FAFC", "#CBD5E1", "LLM API", "#1E293B", "llm", 32, 16)
+node("ml", 1670, 734, 60, 60, "DeepSeek API", (), 16, 16, 24)
+panel(1590, 810, 160, 210, "#FEE2E2", "#FFF5F5", "#FCA5A5", "Weather API", "#991B1B", "weather", 32, 16, 12, None, 4)
+node("openmeteo", 1670, 880, 60, 60, "Open-Meteo", (), 16, 16, 24)
+for j, s_ in enumerate(("live weather data", "heat waves", "temperature alerts")):
+    text(1670, 964 + j * 22, s_, 16, 500, MUTED, "middle")
+panel(1590, 1030, 160, 230, "#FEF3C7", "#FFFBEB", "#FCD34D", "Vector RAG", "#78350F", "rag", 32, 16, 12, None, 3)
+node("rag", 1628, 1098, 56, 56, "SOPs", (), 16, 16, 24)
+node("vectordb", 1706, 1098, 44, 56, "Vector DB", (), 16, 16, 24)
+for j, s_ in enumerate(("company SOPs", "compliance rules", "safety guidelines", "best practices")):
+    text(1670, 1180 + j * 22, s_, 16, 500, MUTED, "middle")
 
 # --- bottom row (outside AWS): security groups in words, CI/CD, end user output ---
-panel(675, 1254, 400, 92, "#FEE2E2", "#FFF5F5", "#FCA5A5", "Security groups", "#991B1B", "sgnote", 36, 16)
-text(689, 1313, "app-sg: web UI from internet, SSH from your IP", 16, 500, MUTED)
-text(689, 1335, "db-sg: SQL only from app-sg, SSH from your IP", 16, 500, MUTED)
+panel(675, 1274, 635, 160, "#E0E7FF", "#EEF2FF", "#A5B4FC", "Deployment (AWS + CI/CD)", "#312E81", "deploy", 36, 16, 12, None, 6)
+node("github", 745, 1350, 60, 60, "Code push", ("to GitHub",), 16, 16, 24)
+flow("M779,1350 H866", GREY, "control"); label(822, 1326, "push")
+node("gha", 900, 1350, 60, 60, "GitHub Actions", ("CI/CD pipeline",), 16, 16, 24)
+flow("M934,1350 H1021", GREY, "control"); label(977, 1326, "deploy")
+node("ec2", 1055, 1350, 60, 60, "Deploy to", ("AWS EC2",), 16, 16, 24)
+flow("M1089,1350 H1176", GREY, "control"); label(1132, 1326, "serves")
+node("laptop", 1210, 1350, 60, 60, "Live application", ("via browser",), 16, 16, 24)
+flow("M1244,1350 H1346", GREY, "control"); label(1276, 1326, "opens")
 
-panel(1095, 1254, 235, 142, "#E0E7FF", "#EEF2FF", "#A5B4FC", "Deployment", "#312E81", "deploy", 36, 16, 12, None, 6)
-node("github", 1130, 1330, 60, 60, "GitHub", (), 16, 16, 24)
-flow("M1164,1330 H1211", GREY, "control"); label(1188, 1306, "push")
-node("gha", 1245, 1330, 60, 60, "GitHub Actions", (), 16, 16, 24)
-
-panel(1350, 1254, 400, 142, "#DCFCE7", "#F0FDF4", "#86EFAC", "End User Output", "#14532D", "output", 36, 16)
-node("laptop", 1392, 1330, 60, 60, "Live app", (), 16, 16, 24)
-bubble(1432, 1300, 310, 80, ("2 shipments near LA are above the", "4 °C SOP limit in a heat wave.", "Restart cooling; escalate to Tier 2."), None, "#ffffff", "#86EFAC", 16, "answer", 22)
+panel(1350, 1274, 400, 160, "#DCFCE7", "#F0FDF4", "#86EFAC", "End User Output", "#14532D", "output", 36, 16)
+node("laptop", 1392, 1350, 60, 60, "Live app", (), 16, 16, 24)
+bubble(1432, 1313, 310, 74, ("2 shipments near LA are above the", "4 °C SOP limit in a heat wave.", "Restart cooling; escalate to Tier 2."), None, "#ffffff", "#86EFAC", 16, "answer", 22)
 
 # --- flows (all straight) ---
 flow("M1245,416 V532", PURPLE);  label(1257, 442, "question", "start")
 flow("M1245,596 V658", PURPLE);  label(1257, 615, "HTTPS", "start")
 flow("M1104,792 H1186", NAVY);   label(1145, 768, "T-SQL")
 flow("M1186,1010 H1104", NAVY);  label(1145, 986, "audit")
-flow("M1459,732 H1591", NAVY);   label(1553, 708, "LLM call")
-flow("M1459,872 H1591", NAVY);   label(1553, 848, "weather")
-flow("M1459,1012 H1591", NAVY);  label(1553, 988, "SOP k=2")
-flow("M1245,1250 V1168", GREY, "control"); label(1257, 1236, "SSH deploy", "start")
-flow("M1395,1158 V1250", PURPLE); label(1407, 1236, "answer", "start")
+flow("M1459,734 H1586", NAVY);   label(1551, 710, "LLM call")
+flow("M1459,880 H1586", NAVY);   label(1551, 856, "weather")
+flow("M1459,1098 H1586", NAVY);  label(1551, 1074, "SOP k=2")
+flow("M1390,1118 V1270", PURPLE); label(1402, 1246, "answer", "start")
 
 # ================= key improvements =================
-box(30, 1443, 1740, 110, "#86EFAC", "#F0FDF4", rx=14, sw=1.5, kind="keys")
-text(56, 1479, "Key improvements with the agentic approach", 22, 800, "#14532D")
+box(30, 1481, 1740, 110, "#86EFAC", "#F0FDF4", rx=14, sw=1.5, kind="keys")
+text(56, 1517, "Key improvements with the agentic approach", 22, 800, "#14532D")
 items = (("Natural-language", "interface"), ("Real-time insight", "with external data"), ("Compliance-aware", "answers via RAG"),
          ("Autonomous reasoning", "and decision support"), ("Full audit trail for", "trust and transparency"), ("Automated deployment", "with CI/CD"))
 for i, (a, b) in enumerate(items):
     x = 60 + i * 288
-    check(x + 14, 1519); text(x + 38, 1515, a, 16, 700, "#14532D"); text(x + 38, 1537, b, 16, 500, "#14532D")
+    check(x + 14, 1557); text(x + 38, 1553, a, 16, 700, "#14532D"); text(x + 38, 1575, b, 16, 500, "#14532D")
 
 markers = "".join(
     f'<marker id="head-{c[1:]}" markerWidth="16" markerHeight="16" refX="15" refY="8" orient="auto" markerUnits="userSpaceOnUse">'
