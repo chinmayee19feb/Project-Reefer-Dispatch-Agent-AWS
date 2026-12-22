@@ -10,7 +10,14 @@ HTML = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().pare
 
 JS = """
 () => {
-  const bb = el => { const b = el.getBBox(); return {x:b.x, y:b.y, w:b.width, h:b.height}; };
+  const svg = document.querySelector('svg'); const inv = svg.getScreenCTM().inverse();
+  const bb = el => {           // bbox in root user units, transform-aware (glyph groups use transform=)
+    const b = el.getBBox(); const m = inv.multiply(el.getScreenCTM());
+    const P = [[b.x, b.y], [b.x + b.width, b.y], [b.x, b.y + b.height], [b.x + b.width, b.y + b.height]].map(([x, y]) => {
+      const p = svg.createSVGPoint(); p.x = x; p.y = y; const q = p.matrixTransform(m); return [q.x, q.y]; });
+    const xs = P.map(p => p[0]), ys = P.map(p => p[1]);
+    return {x: Math.min(...xs), y: Math.min(...ys), w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys)};
+  };
   const texts = [...document.querySelectorAll('svg text:not([data-badge])')].map(t => ({...bb(t), s: t.textContent.trim().slice(0,40)}));
   const images = [...document.querySelectorAll('svg image, svg g[data-icon]')].map(i => ({...bb(i), s: i.getAttribute('data-icon') || 'img'}));
   const boxes = [...document.querySelectorAll('svg rect[data-kind]')].map(r => ({...bb(r), s: r.getAttribute('data-kind')}));
