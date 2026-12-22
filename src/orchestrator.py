@@ -23,6 +23,9 @@ class DispatchState(TypedDict):
 # ---------- 2. the reasoner LLM, chosen by one env var ----------
 def build_llm():
     choice = os.getenv("AGENT_LLM", "ollama").lower()
+    if choice == "demo":
+        from demo.scripted_llm import ScriptedChatModel   # replays a fixed ReAct sequence; no model, no key
+        return ScriptedChatModel()
     if choice == "openai":
         from langchain_openai import ChatOpenAI
         return ChatOpenAI(model="gpt-4o", temperature=0)

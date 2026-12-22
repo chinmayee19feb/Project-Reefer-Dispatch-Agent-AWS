@@ -1,0 +1,13 @@
+event_time,latitude,longitude,temperature_c,cargo_condition,risk_class,delay_probability,port_congestion,route_risk
+2026-12-22 14:40,33.770,-118.190,6.8,Critical,High Risk,0.72,7.4,High
+2026-12-22 14:35,33.940,-118.080,5.1,Warm,Moderate Risk,0.41,7.4,Medium
+2026-12-22 14:38,34.050,-118.240,3.9,Good,Low Risk,0.18,7.4,Low
+2026-12-22 14:31,33.830,-118.280,2.6,Good,Low Risk,0.12,7.4,Low
+2026-12-22 14:29,34.100,-117.950,3.2,Good,Moderate Risk,0.33,7.4,Medium
+2026-12-22 14:42,33.690,-117.830,1.8,Good,Low Risk,0.09,7.4,Low
+2026-12-22 14:36,37.800,-122.300,2.1,Good,Low Risk,0.15,4.2,Low
+2026-12-22 14:33,37.650,-122.410,3.7,Good,Moderate Risk,0.28,4.2,Medium
+2026-12-22 14:27,33.450,-112.070,4.0,Good,Moderate Risk,0.36,3.1,Medium
+2026-12-22 14:39,32.720,-117.160,2.9,Good,Low Risk,0.11,5.0,Low
+2026-12-22 14:41,36.170,-115.140,3.4,Good,Low Risk,0.20,3.1,Low
+2026-12-22 14:30,34.420,-119.700,1.5,Good,Low Risk,0.08,4.2,Low

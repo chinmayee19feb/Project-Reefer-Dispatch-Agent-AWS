@@ -11,9 +11,10 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))                    # `streamlit run src/ui.py` puts src/ on the path, not the repo root
 load_dotenv(ROOT / ".env")
 from src.orchestrator import dispatch_agent      # importing compiles the graph once per process
-from src.agent_tools import ENGINE               # agent engine: SELECT on the view, INSERT on the audit table
+from src.agent_tools import ENGINE, DEMO         # agent engine: SELECT on the view, INSERT on the audit table
 
-AUDIT_SQL = text("INSERT INTO FDE_views.agent_audit_log (session_id, event, tool, payload) "
+AUDIT_TABLE = "agent_audit_log" if DEMO else "FDE_views.agent_audit_log"
+AUDIT_SQL = text(f"INSERT INTO {AUDIT_TABLE} (session_id, event, tool, payload) "
                  "VALUES (:session_id, :event, :tool, :payload)")
 
 def audit(session_id: str, event: str, tool: str | None, payload: str) -> None:
@@ -44,11 +45,14 @@ st.set_page_config(page_title="Reefer Dispatch Agent", page_icon="🧊", layout=
 st.session_state.setdefault("thread_id", str(uuid.uuid4()))   # one LangGraph thread per browser session
 st.session_state.setdefault("history", [])
 page = st.sidebar.radio("Page", ["Dispatch console", "Audit trail"])
+if DEMO:
+    st.sidebar.warning("Demo mode — sample data, scripted model. Set DEMO_MODE=0 for the real back-ends.")
 if st.sidebar.button("New session"):
     st.session_state.thread_id, st.session_state.history = str(uuid.uuid4()), []
     st.rerun()
 
 if page == "Dispatch console":
+    st.subheader("🧊 Reefer Dispatch Agent — dispatch console")
     for turn in st.session_state.history:                      # replay: Streamlit reruns the file on every click
         with st.chat_message(turn["role"]):
             st.markdown(turn["content"])
@@ -70,6 +74,13 @@ if page == "Dispatch console":
                 status.update(label="Done", state="complete", expanded=False)
             st.markdown(answer or "The agent produced no answer. Check the audit trail.")
             st.session_state.history.append({"role": "assistant", "content": answer})
+
+elif DEMO:  # ---- demo: the audit table lives in the local SQLite file, no admin login to show ----
+    st.subheader("🧾 Audit trail — agent_audit_log")
+    st.caption("Every agent event of this process, as written by the chat page.")
+    with ENGINE.connect() as conn:
+        log = pd.read_sql("SELECT logged_at, session_id, event, tool, payload FROM agent_audit_log ORDER BY id DESC", conn)
+    st.dataframe(log, width="stretch", hide_index=True)
 
 else:  # ---- Audit trail: the database is the authorization gate; nothing typed here is stored ----
     with st.form("admin_login"):

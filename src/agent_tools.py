@@ -4,11 +4,11 @@ from pathlib import Path
 import requests
 from dotenv import load_dotenv
 from langchain_core.tools import tool
-from langchain_pinecone import PineconeVectorStore
 from sqlalchemy import create_engine, text
 
 ROOT = Path(__file__).resolve().parents[1]
 load_dotenv(ROOT / ".env")
+DEMO = os.getenv("DEMO_MODE", "0") == "1"        # laptop demo: SQLite + keyword SOP search + canned weather, no keys
 
 # ---------- shared connections, built once at import ----------
 def _agent_engine():
@@ -31,9 +31,15 @@ def _embedder():
     local_model = os.getenv("LOCAL_EMBEDDING_MODEL", "BAAI/bge-m3")
     return HuggingFaceEmbeddings(model_name=local_model, model_kwargs={"device": "cpu"}), "sop-bge-m3-1024"
 
-ENGINE = _agent_engine()
-_embed, _index_name = _embedder()
-RETRIEVER = PineconeVectorStore(index_name=_index_name, embedding=_embed).as_retriever(search_kwargs={"k": 2})
+if DEMO:
+    from demo.sample_backends import DemoRetriever, demo_engine, demo_weather, rewrite_tsql
+    ENGINE = demo_engine()
+    RETRIEVER = DemoRetriever(ROOT / "data" / "policy")
+else:
+    from langchain_pinecone import PineconeVectorStore
+    ENGINE = _agent_engine()
+    _embed, _index_name = _embedder()
+    RETRIEVER = PineconeVectorStore(index_name=_index_name, embedding=_embed).as_retriever(search_kwargs={"k": 2})
 
 # ---------- tool 1: text-to-SQL over ONE view ----------
 def _single_select(sql: str) -> str | None:
@@ -56,6 +62,8 @@ def query_telemetry_database(sql: str) -> str:
     statement = _single_select(sql)
     if statement is None:
         return "REJECTED: send exactly one SELECT statement, with no semicolons."
+    if DEMO:
+        statement = rewrite_tsql(statement)
     try:
         with ENGINE.connect() as conn:
             result = conn.execute(text(statement))
@@ -69,6 +77,8 @@ def query_telemetry_database(sql: str) -> str:
 def get_live_corridor_conditions(latitude: float, longitude: float) -> str:
     """Live weather at a GPS point from Open-Meteo (free, no key): air temperature, wind, precipitation,
     plus a corridor-status flag. Use it to judge external conditions around a shipment."""
+    if DEMO:
+        return demo_weather(latitude, longitude)
     try:
         reply = requests.get(
             "https://api.open-meteo.com/v1/forecast",

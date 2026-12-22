@@ -38,6 +38,20 @@ This README is written for one purpose: **to understand every component from the
 
 ---
 
+## Run it on a laptop in 2 minutes (demo mode — no AWS, no SQL Server, no Pinecone, no LLM key)
+
+```bash
+pip install streamlit langgraph langchain-core langchain-openai sqlalchemy pandas python-dotenv requests
+DEMO_MODE=1 AGENT_LLM=demo SQL_AGENT_PASSWORD=x streamlit run src/ui.py
+```
+
+Demo mode swaps only the three back-ends: a SQLite file with a sample fleet (`demo/sample_fleet.csv`) stands in for the
+SQL Server view, the SOP is searched by keyword overlap instead of the vector index, and the weather tool returns a canned
+reading. The reasoner is a scripted stand-in (`demo/scripted_llm.py`) that replays the same ReAct sequence a model would
+produce for the sample question — so the LangGraph loop, the three `@tool` functions, the Streamlit console and the audit
+table all run for real. A yellow banner in the sidebar says you are in demo mode. Set `DEMO_MODE=0` and pick a real
+`AGENT_LLM` to use the production back-ends described below.
+
 ## Part 1 — The system from the top
 
 ### 1.1 The dispatcher's problem
