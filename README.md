@@ -45,6 +45,11 @@ pip install streamlit langgraph langchain-core langchain-openai sqlalchemy panda
 DEMO_MODE=1 AGENT_LLM=demo SQL_AGENT_PASSWORD=x streamlit run src/ui.py
 ```
 
+**One-instance AWS demo (≈10 min):** launch one Ubuntu 24.04 EC2 (t3.small is enough), allow TCP 8501 in its security
+group, paste `deploy/user-data-demo.sh` into *Advanced details → User data*, and browse to `http://<public-ip>:8501` about
+five minutes after launch. That is the real app on a real EC2 with the demo back-ends; the production layout below
+(two instances, SQL Server, Pinecone, DeepSeek) replaces them by changing `.env`.
+
 Demo mode swaps only the three back-ends: a SQLite file with a sample fleet (`demo/sample_fleet.csv`) stands in for the
 SQL Server view, the SOP is searched by keyword overlap instead of the vector index, and the weather tool returns a canned
 reading. The reasoner is a scripted stand-in (`demo/scripted_llm.py`) that replays the same ReAct sequence a model would

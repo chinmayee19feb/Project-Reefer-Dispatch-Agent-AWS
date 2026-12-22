@@ -1,0 +1,7 @@
+streamlit
+langgraph
+langchain-core
+sqlalchemy
+pandas
+python-dotenv
+requests
