@@ -22,7 +22,7 @@ HERE = Path(__file__).resolve().parent
 RES = next(Path("/usr/local/lib").glob("python3*/dist-packages/resources"))
 LOGOS = HERE / "icons"
 OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE / "architecture.html"
-W, H = 1800, 1490
+W, H = 1800, 1585
 REGION = "eu-west-1"
 
 # ---------- palette ----------
@@ -169,39 +169,39 @@ def warn(cx, cy):
 add(f'<text x="30" y="80" font-size="48" font-weight="800"><tspan fill="{NAVY}">Reefer Dispatch Agent</tspan><tspan fill="{TEAL}"> — legacy vs AI-powered, on AWS</tspan></text>')
 
 # ================= 1. LEGACY =================
-LX0, LX1, PY0, PY1 = 30, 630, 125, 1322
+LX0, LX1, PY0, PY1 = 30, 630, 125, 1418
 panel(LX0, PY0, LX1 - LX0, PY1 - PY0, SLATE, "#F8FAFC", "#94A3B8", "1. Legacy system (traditional set-up)", "#ffffff", "legacy", 64, 28, 18)
 text((LX0 + LX1) / 2, 222, "Fleet data analysed by hand, in static dashboards.", 19, 500, MUTED, "middle")
 
-legacy_cards = (("gps", "GPS data", ("position (lat / lon)", "route", "timestamp")),
+legacy_cards = (("gps", "GPS data", ("position (lat/lon)", "route", "timestamp")),
                 ("sensor", "Truck sensors", ("temperature", "cargo condition", "risk class")),
                 ("route", "Route telemetry", ("delay probability", "port congestion", "route risk")))
 for i, (ic, t, subs) in enumerate(legacy_cards):
     y = 275 + i * 140
     box(55, y, 245, 120, "#94A3B8", "#ffffff", dash="7 5", rx=12, sw=2, kind=f"lcard{i}")
-    if ic == "route": glyph_route(92, y + 60, 58)
-    else: image(ic, 63, y + 31, 58, 58)
-    text(132, y + 40, t, 18, 700, INK)
-    bullets(132, y + 66, subs, 16, 22)
+    if ic == "route": glyph_route(94, y + 60, 64)
+    else: image(ic, 62, y + 28, 64, 64)
+    text(136, y + 40, t, 18, 700, INK)
+    bullets(136, y + 66, subs, 16, 22)
     flow(f"M300,{y + 60} H357", GREY, "static"); label(330, y + 36, ("GPS", "temp", "route")[i])
 
 box(361, 285, 110, 365, "#CBD5E1", "#ffffff", rx=12, sw=2, kind="ldb")
-node("mssql", 416, 345, 90, 90, "SQL Server", ("legacy DB",), 18, 16)
+node("mssql", 416, 345, 96, 96, "SQL Server", ("legacy DB",), 18, 16)
 for j, s_ in enumerate(("GPS history", "sensor data", "route data")):
-    text(416, 490 + j * 24, s_, 16, 500, MUTED, "middle")
+    text(416, 496 + j * 24, s_, 16, 500, MUTED, "middle")
 flow("M475,345 H513", GREY, "static"); label(494, 321, "SQL")
-glyph_dashboard(552, 345, 76)
-text(552, 408, "Dashboard", 18, 700, INK, "middle"); text(552, 430, "static reports", 16, 500, MUTED, "middle")
-flow("M552,446 V558", GREY, "static"); label(540, 506, "views", "end")
-node("user", 552, 604, 84, 84, "Dispatcher", (), 18)
-add('<circle cx="578" cy="677" r="3" fill="#fff" stroke="#94A3B8" stroke-width="2"/><circle cx="570" cy="688" r="5" fill="#fff" stroke="#94A3B8" stroke-width="2"/>')
-bubble(350, 700, 250, 84, ("Where are my reefers?", "Any spoilage risk? Let me", "check the dashboard…"), None, "#ffffff", "#94A3B8", 16, "thought")
+glyph_dashboard(552, 345, 84)
+text(552, 412, "Dashboard", 18, 700, INK, "middle"); text(552, 434, "static reports", 16, 500, MUTED, "middle")
+flow("M552,450 V550", GREY, "static"); label(540, 506, "views", "end")
+node("user", 552, 604, 100, 100, "Dispatcher", (), 18)
+add('<circle cx="586" cy="694" r="3" fill="#fff" stroke="#94A3B8" stroke-width="2"/><circle cx="576" cy="705" r="5" fill="#fff" stroke="#94A3B8" stroke-width="2"/>')
+bubble(350, 716, 250, 84, ("Where are my reefers?", "Any spoilage risk? Let me", "check the dashboard…"), None, "#ffffff", "#94A3B8", 16, "thought")
 
-box(55, 810, 550, 480, "#FCA5A5", "#FFF1F2", rx=14, sw=2, kind="limits")
-warn(85, 848); text(110, 856, "Limitations", 22, 800, "#991B1B")
-bullets(80, 910, ("Manual queries and analysis for every question", "Static dashboards — no real-time reasoning",
+box(55, 830, 550, 560, "#FCA5A5", "#FFF1F2", rx=14, sw=2, kind="limits")
+warn(85, 868); text(110, 876, "Limitations", 22, 800, "#991B1B")
+bullets(80, 936, ("Manual queries and analysis for every question", "Static dashboards — no real-time reasoning",
                   "No external data (weather, port congestion)", "No access to the company SOPs",
-                  "No audit trail of who checked what", "Does not scale with the number of questions"), 18, 60, "#7F1D1D", 600)
+                  "No audit trail of who checked what", "Does not scale with the number of questions"), 18, 72, "#7F1D1D", 600)
 
 # ================= 2. AI-POWERED, ON AWS =================
 RX0, RX1 = 655, 1770
@@ -209,86 +209,86 @@ panel(RX0, PY0, RX1 - RX0, PY1 - PY0, NAVY, "#F3F7FF", "#93C5FD", "2. AI-powered
 text((RX0 + RX1) / 2, 222, "An autonomous agent that reasons, calls tools and returns cited, actionable answers — with every step logged.", 19, 500, MUTED, "middle")
 
 # --- user (outside AWS, top right) ---
-panel(1190, 250, 560, 140, "#E0E7FF", "#F5F7FF", "#A5B4FC", "User (natural language)", "#312E81", "userbox", 36, 16)
-node("user", 1245, 324, 64, 64, "Dispatcher", (), 16, 16, 22)
-bubble(1300, 296, 435, 88, ("Shipments near Los Angeles", "running warm — what does the", "SOP say I should do?"), "left", "#ffffff", "#A5B4FC")
+panel(1190, 250, 560, 160, "#E0E7FF", "#F5F7FF", "#A5B4FC", "User (natural language)", "#312E81", "userbox", 36, 16)
+node("user", 1250, 334, 80, 80, "Dispatcher", (), 16, 16, 24)
+bubble(1310, 300, 425, 100, ("Shipments near Los Angeles", "running warm — what does the", "SOP say I should do?"), "left", "#ffffff", "#A5B4FC")
 
 # --- data sources (outside AWS, left) ---
-panel(675, 440, 140, 515, "#DCFCE7", "#F0FDF4", "#86EFAC", "Data sources", "#14532D", "sources", 36, 16)
-node("csv", 745, 520, 44, 44, "CSV export", ("loaded by script",), 16, 16, 22)
+panel(675, 460, 140, 530, "#DCFCE7", "#F0FDF4", "#86EFAC", "Data sources", "#14532D", "sources", 36, 16)
+node("csv", 745, 540, 60, 60, "CSV export", ("loaded by script",), 16, 16, 24)
 mini = (("gps", "GPS data", "lat / lon · time"), ("sensor", "Truck sensors", "temp · cargo"), ("route", "Route data", "delay · risk"))
 for i, (ic, t, sub) in enumerate(mini):
-    y = 640 + i * 104
-    box(681, y, 128, 96, "#86EFAC", "#ffffff", rx=10, sw=1.5, kind=f"mini{i}")
-    if ic == "route": glyph_route(745, y + 26, 40)
-    else: image(ic, 725, y + 6, 40, 40)
-    text(745, y + 68, t, 16, 700, INK, "middle"); text(745, y + 88, sub, 16, 500, MUTED, "middle")
-    flow(f"M809,{y + 48} H916", TEAL); label(837, y + 24, ("GPS", "°C", "trip")[i])
+    y = 640 + i * 112
+    box(681, y, 128, 110, "#86EFAC", "#ffffff", rx=10, sw=1.5, kind=f"mini{i}")
+    if ic == "route": glyph_route(745, y + 32, 52)
+    else: image(ic, 719, y + 6, 52, 52)
+    text(745, y + 82, t, 16, 700, INK, "middle"); text(745, y + 104, sub, 16, 500, MUTED, "middle")
+    flow(f"M809,{y + 56} H916", TEAL); label(837, y + 32, ("GPS", "°C", "trip")[i])
 
-# --- AWS Cloud → Region → VPC (public subnet) → two EC2 instances in their security groups ---
-group(860, 440, 655, 681, AWS_DARK, "AWS Cloud  ·  Region " + REGION, AWS_DARK, tile="aws", kind="cloud", sw=2.5, size=18)
-group(880, 478, 615, 628, AWS_VPC, "VPC · public subnet", "#6D28D9", fill="#FAF8FF", tile="vpc", kind="vpc", sw=2.5)
-image("igw", 1223, 516, 44, 44); text(1277, 544, "Internet gateway", 16, 700, INK)
-group(905, 596, 210, 495, AWS_SG, "Security group db-sg", "#B91C1C", dash="6 5", kind="sg1", sw=2, right=True)
-group(1175, 596, 295, 495, AWS_SG, "Security group app-sg", "#B91C1C", dash="6 5", kind="sg2", sw=2, right=True)
+# --- AWS Cloud / Region → VPC (public subnet) → two EC2 instances in their security groups ---
+group(860, 460, 655, 749, AWS_DARK, "AWS Cloud  ·  Region " + REGION, AWS_DARK, tile="aws", kind="cloud", sw=2.5, size=18)
+group(880, 498, 615, 696, AWS_VPC, "VPC · public subnet", "#6D28D9", fill="#FAF8FF", tile="vpc", kind="vpc", sw=2.5)
+image("igw", 1217, 536, 56, 56); text(1285, 572, "Internet gateway", 16, 700, INK)
+group(905, 626, 210, 553, AWS_SG, "Security group db-sg", "#B91C1C", dash="6 5", kind="sg1", sw=2, right=True)
+group(1175, 626, 295, 553, AWS_SG, "Security group app-sg", "#B91C1C", dash="6 5", kind="sg2", sw=2, right=True)
 
 # DB node — EC2: ① SQL Server (+ ⑤ the audit table inside it)
-panel(920, 632, 180, 444, "#FFEDD5", "#FFFBF5", AWS_EC2, "DB node · EC2", "#9A3412", "dbnode", 40, 18, 12, "ec2")
-badge(947, 700, 1, NAVY); text(970, 706, "Fleet database", 16, 700, NAVY)
-node("mssql", 1010, 750, 60, 60, "SQL Server 2022", ("vw_active_fleet",), 16, 16, 24)
-panel(932, 906, 156, 146, "#E2E8F0", "#F8FAFC", "#94A3B8", "Audit trail", "#1E293B", "audit", 34, 16, 10, None, 5)
-glyph_audit(1010, 966, 40); text(1010, 1010, "agent_audit_log", 16, 700, INK, "middle"); text(1010, 1032, "every step logged", 16, 500, MUTED, "middle")
+panel(920, 662, 180, 502, "#FFEDD5", "#FFFBF5", AWS_EC2, "DB node · EC2", "#9A3412", "dbnode", 40, 18, 12, "ec2")
+badge(947, 730, 1, NAVY); text(970, 736, "Fleet database", 16, 700, NAVY)
+node("mssql", 1010, 792, 80, 80, "SQL Server 2022", ("vw_active_fleet",), 16, 16, 24)
+panel(932, 938, 156, 166, "#E2E8F0", "#F8FAFC", "#94A3B8", "Audit trail", "#1E293B", "audit", 34, 16, 10, None, 5)
+glyph_audit(1010, 1010, 56); text(1010, 1062, "agent_audit_log", 16, 700, INK, "middle"); text(1010, 1084, "every step logged", 16, 500, MUTED, "middle")
 
 # App node — EC2: ② AI Agent (Orchestrator) + Streamlit chat UI
-panel(1190, 632, 265, 444, "#FFEDD5", "#FFFBF5", AWS_EC2, "App node — EC2", "#9A3412", "appnode", 40, 18, 12, "ec2")
-panel(1200, 682, 247, 264, "#EDE9FE", "#FAF5FF", "#A78BFA", "AI Agent (Orchestrator)", "#4C1D95", "agent", 36, 16, 10, None, 2)
-node("robot", 1240, 750, 44, 44, "Agent", (), 16, 16, 24)
-node("langgraph", 1335, 750, 72, 40, "LangGraph", (), 16, 16, 26)
-bullets(1212, 826, ("understands the question", "plans & reasons (ReAct)", "calls tools: SQL, APIs, RAG", "gives actionable insights", "memory per thread"), 16, 22)
-node("streamlit", 1400, 991, 72, 40, "Streamlit", ("chat UI",), 16, 16, 24)
+panel(1190, 662, 265, 502, "#FFEDD5", "#FFFBF5", AWS_EC2, "App node — EC2", "#9A3412", "appnode", 40, 18, 12, "ec2")
+panel(1200, 712, 247, 312, "#EDE9FE", "#FAF5FF", "#A78BFA", "AI Agent (Orchestrator)", "#4C1D95", "agent", 36, 16, 10, None, 2)
+node("robot", 1240, 790, 64, 64, "Agent", (), 16, 16, 24)
+node("langgraph", 1340, 790, 100, 56, "LangGraph", (), 16, 16, 28)
+bullets(1212, 876, ("understands the question", "plans & reasons (ReAct)", "calls tools: SQL, APIs, RAG", "gives actionable insights", "memory per thread"), 16, 22)
+node("streamlit", 1395, 1068, 100, 56, "Streamlit", ("chat UI",), 16, 16, 24)
 
 # --- external services (outside AWS, right) ---
-panel(1595, 630, 155, 114, "#F1F5F9", "#F8FAFC", "#CBD5E1", "LLM API", "#1E293B", "llm", 36, 16)
-node("ml", 1672, 690, 40, 40, "DeepSeek API", (), 16, 16, 24)
-panel(1595, 750, 155, 114, "#FEE2E2", "#FFF5F5", "#FCA5A5", "Weather API", "#991B1B", "weather", 36, 16, 12, None, 4)
-node("openmeteo", 1672, 810, 40, 40, "Open-Meteo", (), 16, 16, 24)
-panel(1595, 870, 155, 114, "#FEF3C7", "#FFFBEB", "#FCD34D", "Vector RAG", "#78350F", "rag", 36, 16, 12, None, 3)
-node("rag", 1632, 930, 40, 40, "SOPs", (), 16, 16, 24)
-node("vectordb", 1704, 930, 40, 40, "Vector DB", (), 16, 16, 24)
+panel(1595, 664, 155, 134, "#F1F5F9", "#F8FAFC", "#CBD5E1", "LLM API", "#1E293B", "llm", 32, 16)
+node("ml", 1672, 732, 60, 60, "DeepSeek API", (), 16, 16, 22)
+panel(1595, 804, 155, 134, "#FEE2E2", "#FFF5F5", "#FCA5A5", "Weather API", "#991B1B", "weather", 32, 16, 12, None, 4)
+node("openmeteo", 1672, 872, 60, 60, "Open-Meteo", (), 16, 16, 22)
+panel(1595, 944, 155, 134, "#FEF3C7", "#FFFBEB", "#FCD34D", "Vector RAG", "#78350F", "rag", 32, 16, 12, None, 3)
+node("rag", 1630, 1012, 60, 60, "SOPs", (), 16, 16, 22)
+node("vectordb", 1704, 1012, 60, 60, "Vector DB", (), 16, 16, 22)
 
 # --- bottom row (outside AWS): security groups in words, CI/CD, end user output ---
-panel(675, 1166, 405, 92, "#FEE2E2", "#FFF5F5", "#FCA5A5", "Security groups", "#991B1B", "sgnote", 36, 16)
-text(689, 1225, "app-sg: web UI from internet, SSH from your IP", 16, 500, MUTED)
-text(689, 1247, "db-sg: SQL only from app-sg, SSH from your IP", 16, 500, MUTED)
+panel(675, 1254, 400, 92, "#FEE2E2", "#FFF5F5", "#FCA5A5", "Security groups", "#991B1B", "sgnote", 36, 16)
+text(689, 1313, "app-sg: web UI from internet, SSH from your IP", 16, 500, MUTED)
+text(689, 1335, "db-sg: SQL only from app-sg, SSH from your IP", 16, 500, MUTED)
 
-panel(1100, 1166, 220, 125, "#E0E7FF", "#EEF2FF", "#A5B4FC", "Deployment", "#312E81", "deploy", 36, 16, 12, None, 6)
-node("github", 1140, 1236, 44, 44, "GitHub", (), 16, 16, 22)
-flow("M1168,1236 H1216", GREY, "control"); label(1192, 1212, "push")
-node("gha", 1245, 1236, 44, 44, "GitHub Actions", (), 16, 16, 22)
+panel(1095, 1254, 235, 142, "#E0E7FF", "#EEF2FF", "#A5B4FC", "Deployment", "#312E81", "deploy", 36, 16, 12, None, 6)
+node("github", 1130, 1330, 60, 60, "GitHub", (), 16, 16, 24)
+flow("M1164,1330 H1211", GREY, "control"); label(1188, 1306, "push")
+node("gha", 1245, 1330, 60, 60, "GitHub Actions", (), 16, 16, 24)
 
-panel(1340, 1166, 410, 125, "#DCFCE7", "#F0FDF4", "#86EFAC", "End User Output", "#14532D", "output", 36, 16)
-node("laptop", 1375, 1231, 44, 44, "Live app", (), 16, 16, 24)
-bubble(1412, 1209, 328, 74, ("2 shipments near LA are above the", "4 °C SOP limit in a heat wave.", "Restart cooling; escalate to Tier 2."), None, "#ffffff", "#86EFAC", 16, "answer", 22)
+panel(1350, 1254, 400, 142, "#DCFCE7", "#F0FDF4", "#86EFAC", "End User Output", "#14532D", "output", 36, 16)
+node("laptop", 1392, 1330, 60, 60, "Live app", (), 16, 16, 24)
+bubble(1432, 1300, 310, 80, ("2 shipments near LA are above the", "4 °C SOP limit in a heat wave.", "Restart cooling; escalate to Tier 2."), None, "#ffffff", "#86EFAC", 16, "answer", 22)
 
 # --- flows (all straight) ---
-flow("M1245,400 V512", PURPLE);  label(1257, 422, "question", "start")
-flow("M1245,564 V628", PURPLE);  label(1257, 587, "HTTPS", "start")
-flow("M1104,750 H1186", NAVY);   label(1145, 726, "T-SQL")
-flow("M1186,966 H1104", NAVY);   label(1145, 942, "audit")
-flow("M1459,690 H1591", NAVY);   label(1553, 666, "LLM call")
-flow("M1459,810 H1591", NAVY);   label(1553, 786, "weather")
-flow("M1459,930 H1591", NAVY);   label(1553, 906, "SOP k=2")
-flow("M1245,1162 V1080", GREY, "control"); label(1257, 1148, "SSH deploy", "start")
-flow("M1400,1072 V1162", PURPLE); label(1412, 1148, "answer", "start")
+flow("M1245,416 V532", PURPLE);  label(1257, 442, "question", "start")
+flow("M1245,596 V658", PURPLE);  label(1257, 615, "HTTPS", "start")
+flow("M1104,792 H1186", NAVY);   label(1145, 768, "T-SQL")
+flow("M1186,1010 H1104", NAVY);  label(1145, 986, "audit")
+flow("M1459,732 H1591", NAVY);   label(1553, 708, "LLM call")
+flow("M1459,872 H1591", NAVY);   label(1553, 848, "weather")
+flow("M1459,1012 H1591", NAVY);  label(1553, 988, "SOP k=2")
+flow("M1245,1250 V1168", GREY, "control"); label(1257, 1236, "SSH deploy", "start")
+flow("M1395,1158 V1250", PURPLE); label(1407, 1236, "answer", "start")
 
 # ================= key improvements =================
-box(30, 1347, 1740, 110, "#86EFAC", "#F0FDF4", rx=14, sw=1.5, kind="keys")
-text(56, 1383, "Key improvements with the agentic approach", 22, 800, "#14532D")
+box(30, 1443, 1740, 110, "#86EFAC", "#F0FDF4", rx=14, sw=1.5, kind="keys")
+text(56, 1479, "Key improvements with the agentic approach", 22, 800, "#14532D")
 items = (("Natural-language", "interface"), ("Real-time insight", "with external data"), ("Compliance-aware", "answers via RAG"),
          ("Autonomous reasoning", "and decision support"), ("Full audit trail for", "trust and transparency"), ("Automated deployment", "with CI/CD"))
 for i, (a, b) in enumerate(items):
     x = 60 + i * 288
-    check(x + 14, 1423); text(x + 38, 1419, a, 16, 700, "#14532D"); text(x + 38, 1441, b, 16, 500, "#14532D")
+    check(x + 14, 1519); text(x + 38, 1515, a, 16, 700, "#14532D"); text(x + 38, 1537, b, 16, 500, "#14532D")
 
 markers = "".join(
     f'<marker id="head-{c[1:]}" markerWidth="16" markerHeight="16" refX="15" refY="8" orient="auto" markerUnits="userSpaceOnUse">'
